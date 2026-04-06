@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Simple Question</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #1a1a2e;
+    color: #eee;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .container {
+    text-align: center;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #e94560;
+  }
+
+  .question {
+    font-size: 1.4rem;
+    margin-bottom: 3rem;
+    color: #ccc;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 2rem;
+  }
+
+  button {
+    padding: 16px 48px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.1s;
+  }
+
+  button:active { transform: scale(0.95); }
+
+  #btn-yes {
+    background: #0f3460;
+    color: #eee;
+    position: absolute;
+    z-index: 10;
+  }
+
+  #btn-no {
+    background: #e94560;
+    color: #fff;
+  }
+
+  .result {
+    display: none;
+    font-size: 2rem;
+    margin-top: 2rem;
+  }
+
+  .rage-counter {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    font-size: 0.9rem;
+    color: #555;
+  }
+
+  .taunt {
+    position: fixed;
+    bottom: 40px;
+    font-size: 1.1rem;
+    color: #e94560;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .taunt.visible { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>One Simple Question</h1>
+  <p class="question" id="question">Do you think you're a good person?</p>
+
+  <div class="buttons" id="buttons">
+    <button id="btn-yes">Yes</button>
+    <button id="btn-no">No</button>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<div class="rage-counter" id="rage-counter"></div>
+<div class="taunt" id="taunt"></div>
+
+<script>
+  const btnYes = document.getElementById('btn-yes');
+  const btnNo = document.getElementById('btn-no');
+  const result = document.getElementById('result');
+  const rageCounter = document.getElementById('rage-counter');
+  const tauntEl = document.getElementById('taunt');
+  const container = document.querySelector('.container');
+
+  let attempts = 0;
+  let speed = 1;
+  let tauntTimeout;
+
+  const taunts = [
+    "Almost had it!",
+    "Too slow!",
+    "Try again 😏",
+    "Nope!",
+    "So close!",
+    "Are you even trying?",
+    "Maybe use a faster mouse?",
+    "Lol",
+    "You look frustrated",
+    "Just click 'No', it's easier",
+    "This is painful to watch",
+    "I could do this all day",
+    "Your mouse broken?",
+    "Skill issue",
+    "Have you tried turning it off and on again?",
+  ];
+
+  function getRandomPos() {
+    const pad = 100;
+    const maxX = window.innerWidth - btnYes.offsetWidth - pad;
+    const maxY = window.innerHeight - btnYes.offsetHeight - pad;
+    return {
+      x: pad + Math.random() * maxX,
+      y: pad + Math.random() * maxY,
+    };
+  }
+
+  function flee() {
+    attempts++;
+    speed = Math.min(speed + 0.15, 3);
+
+    const pos = getRandomPos();
+    btnYes.style.position = 'fixed';
+    btnYes.style.left = pos.x + 'px';
+    btnYes.style.top = pos.y + 'px';
+    btnYes.style.transition = `left ${0.15 / speed}s, top ${0.15 / speed}s`;
+
+    rageCounter.textContent = `Attempts: ${attempts}`;
+
+    if (attempts % 3 === 0) {
+      showTaunt();
+    }
+
+    if (attempts > 10) {
+      btnYes.style.padding = `${Math.max(8, 16 - attempts * 0.5)}px ${Math.max(20, 48 - attempts * 2)}px`;
+      btnYes.style.fontSize = `${Math.max(0.7, 1.2 - attempts * 0.03)}rem`;
+    }
+  }
+
+  function showTaunt() {
+    clearTimeout(tauntTimeout);
+    tauntEl.textContent = taunts[Math.floor(Math.random() * taunts.length)];
+    tauntEl.classList.add('visible');
+    tauntTimeout = setTimeout(() => tauntEl.classList.remove('visible'), 1500);
+  }
+
+  btnYes.addEventListener('mouseenter', flee);
+  btnYes.addEventListener('touchstart', (e) => { e.preventDefault(); flee(); });
+
+  // If they somehow manage to click Yes
+  btnYes.addEventListener('click', () => {
+    result.style.display = 'block';
+    result.innerHTML = `🎉 You did it after <strong>${attempts}</strong> attempts!<br>You ARE a good person. A very determined one.`;
+    btnYes.style.display = 'none';
+    btnNo.style.display = 'none';
+    tauntEl.classList.remove('visible');
+  });
+
+  btnNo.addEventListener('click', () => {
+    result.style.display = 'block';
+    result.innerHTML = "😈 That was the easy way out. We both know you wanted to click Yes.";
+    btnYes.style.display = 'none';
+    btnNo.style.display = 'none';
+    tauntEl.classList.remove('visible');
+  });
+</script>
+</body>
+</html>
